@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule - smaat tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 2rem;">
+        Schedule
+    </h2>
+</div>
+
+<div class="card">
+    <h3 class="card-title">Add Event</h3>
+    <form action="/calendar/add" method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">Event Title</label>
+                <input type="text" name="title" class="form-input" placeholder="e.g., Date night, Tuition, Flight" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" name="start_date" class="form-input" required>
+            </div>
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-input" placeholder="Add notes or specifics" rows="3"></textarea>
+        </div>
+        <input type="hidden" name="end_date" value="">
+        <input type="hidden" name="event_type" value="personal">
+        <input type="hidden" name="estimated_cost" value="0">
+        <input type="hidden" name="category" value="General">
+        <button type="submit" class="btn">Save Event</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3 class="card-title">Scheduled Events</h3>
+    {% if events %}
+    <div class="schedule-list">
+        {% for event in events %}
+        <div class="schedule-list-item">
+            <div>
+                <p class="schedule-date">{{ event.start }}</p>
+                <p class="schedule-title">{{ event.title }}</p>
+                {% if event.description %}<p class="schedule-meta">{{ event.description }}</p>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">₦</div>
+        <h3 class="empty-title">No Scheduled Events</h3>
+        <p class="empty-text">Add your upcoming events to stay on track.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card ai-card">
+    <h3 class="card-title">AI Spending Guard</h3>
+    {% if schedule_recs %}
+    <div class="ai-recs">
+        {% for rec in schedule_recs %}
+        <div class="ai-rec {{ rec.priority }}">
+            <div class="ai-rec-title">{{ rec.title }}</div>
+            <p class="ai-rec-desc">{{ rec.description }}</p>
+            {% if rec.action %}<p class="ai-rec-action">Action: {{ rec.action }}</p>{% endif %}
+            <span class="ai-pill">{{ rec.based_on|replace('_', ' ')|title }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: #a78bfa; margin: 0;">No alerts yet. Add events and we’ll warn you if spending needs to slow down.</p>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dateInput = document.querySelector('input[name="start_date"]');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

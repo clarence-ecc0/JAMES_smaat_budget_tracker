@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Budget Tracker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/auth-styles.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1f 50%, #0f0515 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .auth-page::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.3), transparent);
+            border-radius: 50%;
+            top: -250px;
+            right: -250px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .auth-page::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent);
+            border-radius: 50%;
+            bottom: -200px;
+            left: -200px;
+            animation: float 6s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+        }
+        
+        .auth-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .auth-card {
+            background: rgba(30, 10, 50, 0.9);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(192, 132, 252, 0.3);
+            border-radius: 30px;
+            padding: 3.5rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 80px rgba(147, 51, 234, 0.4), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .auth-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #e879f9, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .auth-subtitle {
+            text-align: center;
+            color: #a78bfa;
+            font-size: 1rem;
+            margin-bottom: 2.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <h1 class="auth-title">Welcome Back</h1>
+                    <p class="auth-subtitle">Login to manage your finances</p>
+                </div>
+            
+            <form id="loginForm" style="display: block;">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" required 
+                           placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="pin">4-Digit PIN</label>
+                    <input type="password" id="pin" name="pin" required 
+                           placeholder="Enter your PIN" maxlength="4" pattern="[0-9]{4}">
+                </div>
+                
+                <div id="error-message" style="color: #f87171; margin-bottom: 1rem; display: none; padding: 1rem; background: rgba(248, 113, 113, 0.1); border-radius: 10px; border: 1px solid rgba(248, 113, 113, 0.3);"></div>
+                
+                <div style="display: flex; justify-content: center; margin-top: 2rem;">
+                    <button type="submit" class="auth-btn" style="max-width: 300px;">
+                        <span>Login to Dashboard</span>
+                        <span style="margin-left: 0.5rem;">→</span>
+                    </button>
+                </div>
+            </form>
+            
+            <div style="margin-top: 2rem; text-align: center; padding-top: 2rem; border-top: 1px solid rgba(192, 132, 252, 0.2);">
+                <p style="color: #a78bfa; font-size: 0.95rem;">
+                    Don't have an account? 
+                    <a href="/signup" style="color: #e879f9; text-decoration: none; font-weight: 700; transition: all 0.3s; border-bottom: 2px solid transparent;">Create One</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    </div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value.trim();
+    const pin = document.getElementById('pin').value;
+    
+    const errorMsg = document.getElementById('error-message');
+    errorMsg.style.display = 'none';
+    
+    // Validate inputs
+    if (!name) {
+        errorMsg.textContent = 'Please enter your name';
+        errorMsg.style.display = 'block';
+        return;
+    }
+    
+    if (!/^\d{4}$/.test(pin)) {
+        errorMsg.textContent = 'PIN must be exactly 4 digits';
+        errorMsg.style.display = 'block';
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('pin', pin);
+        
+        const response = await fetch('/login/verify', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = '/';
+            } else {
+                errorMsg.textContent = data.error || 'Invalid name or PIN';
+                errorMsg.style.display = 'block';
+            }
+        }
+    } catch (error) {
+        errorMsg.textContent = 'An error occurred. Please try again.';
+        errorMsg.style.display = 'block';
+    }
+});
+</script>
+</body>
+</html>

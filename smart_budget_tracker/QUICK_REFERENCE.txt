@@ -1,0 +1,66 @@
+QUICK START - COPY & PASTE COMMANDS
+
+=== Windows (Command Prompt or PowerShell) ===
+
+1. Navigate to project folder:
+   cd "c:\Users\SOOQ ELASER\OneDrive\Desktop\smart_budget_tracker"
+
+2. Check everything:
+   python diagnose.py
+
+3. Start simple app:
+   python simple_app.py
+
+4. Open browser:
+   http://localhost:8000
+
+=== Linux / Mac (Terminal) ===
+
+1. Navigate to project folder:
+   cd ~/smart_budget_tracker
+
+2. Check everything:
+   python3 diagnose.py
+
+3. Start simple app:
+   python3 simple_app.py
+
+4. Open browser:
+   http://localhost:8000
+
+=== Without Terminal (Windows Only) ===
+
+Just double-click these files in order:
+1. START_HERE.bat
+2. run_simple.bat
+3. Open browser to http://localhost:8000
+
+=== If Simple App Works But Full App Doesn't ===
+
+The issue is with service imports. Run full app:
+python -m uvicorn simple_app:app --reload
+
+=== If Port 8000 is In Use ===
+
+Use different port:
+python simple_app.py --port 8001
+
+Then visit:
+http://localhost:8001
+
+=== Reset Database ===
+
+Delete the database file:
+del data\budget.db
+
+Then restart the app - it will recreate it.
+
+=== Install Dependencies (if needed) ===
+
+pip install -r requirements.txt
+
+=== Check Python Version ===
+
+python --version
+
+Should be 3.8 or higher

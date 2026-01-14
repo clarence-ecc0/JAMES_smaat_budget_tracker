@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Insights - smaat tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 2rem;">
+        Spending Insights & Recommendations
+    </h2>
+</div>
+
+{% if monthly_data or top_categories %}
+
+<!-- Monthly Spending Chart -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Monthly Spending Overview</h3>
+    <div class="chart-container" style="height: 350px;">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <!-- Top Categories -->
+    <div class="card">
+        <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Top Spending Categories</h3>
+        
+        {% for idx, cat in top_categories|enumerate(start=1) %}
+        {% set percentage = (cat[1] / top_categories|map(attribute=1)|sum * 100) if top_categories|map(attribute=1)|sum > 0 else 0 %}
+        <div style="padding: 1rem; background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(124, 58, 237, 0.2));
+                    border-radius: 10px; margin-bottom: 0.75rem; border-left: 3px solid #9333ea;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #e0e0e0; font-weight: 600; font-size: 1.05rem;">
+                    #{{ idx }} {{ cat[0] }}
+                </span>
+                <span style="font-weight: 700; color: #c084fc; font-size: 1.2rem; text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);">
+                    ₦{{ "%.2f"|format(cat[1]) }}
+                </span>
+            </div>
+            <div style="margin-top: 0.5rem; color: #a78bfa; font-size: 0.9rem;">
+                {{ "%.1f"|format(percentage) }}% of total spending
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Key Statistics -->
+    <div class="card">
+        <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Key Statistics</h3>
+        
+        <div style="padding: 1.125rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+                    border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(16, 185, 129, 0.3);">
+            <strong style="color: #6ee7b7; font-size: 1.05rem;">Average Daily Spending</strong><br>
+            <span style="font-size: 1.5rem; color: #10b981; font-weight: 700; text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);">
+                ₦{{ "%.2f"|format(avg_daily) }}
+            </span>
+        </div>
+        
+        <div style="padding: 1.125rem; background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(124, 58, 237, 0.2));
+                    border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(147, 51, 234, 0.3);">
+            <strong style="color: #e0e0e0; font-size: 1.05rem;">Average Transaction</strong><br>
+            <span style="font-size: 1.5rem; color: #c084fc; font-weight: 700; text-shadow: 0 0 15px rgba(192, 132, 252, 0.5);">
+                ₦{{ "%.2f"|format(avg_transaction) }}
+            </span>
+        </div>
+        
+        {% if highest_day %}
+        <div style="padding: 1.125rem; background: linear-gradient(135deg, rgba(232, 121, 249, 0.2), rgba(240, 171, 252, 0.2));
+                    border-radius: 12px; border: 1px solid rgba(232, 121, 249, 0.3);">
+            <strong style="color: #f0abfc; font-size: 1.05rem;">Highest Spending Day</strong><br>
+            <span style="font-size: 1.5rem; color: #e879f9; font-weight: 700; text-shadow: 0 0 15px rgba(232, 121, 249, 0.5);">
+                {{ highest_day[0] }}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Smart Recommendations -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Smart Recommendations</h3>
+    
+    {% if top_categories %}
+    <div style="padding: 1.125rem; background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #7c3aed 100%); 
+                color: white; border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(192, 132, 252, 0.4);
+                box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);">
+        <span style="font-size: 1.05rem;">
+            Your highest spending category is <strong>{{ top_categories[0][0] }}</strong> (₦{{ "%.2f"|format(top_categories[0][1]) }}). Consider setting a budget limit.
+        </span>
+    </div>
+    {% endif %}
+    
+    <div style="padding: 1.125rem; background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #7c3aed 100%); 
+                color: white; border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(192, 132, 252, 0.4);
+                box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);">
+        <span style="font-size: 1.05rem;">
+            You're spending an average of ₦{{ "%.2f"|format(avg_daily) }} per day. Track this closely!
+        </span>
+    </div>
+    
+    <div style="padding: 1.125rem; background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #7c3aed 100%); 
+                color: white; border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(192, 132, 252, 0.4);
+                box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);">
+        <span style="font-size: 1.05rem;">
+            Tip: Review your subscriptions and recurring expenses monthly.
+        </span>
+    </div>
+    
+    <div style="padding: 1.125rem; background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #7c3aed 100%); 
+                color: white; border-radius: 12px; border: 1px solid rgba(192, 132, 252, 0.4);
+                box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);">
+        <span style="font-size: 1.05rem;">
+            Goal: Try the 50/30/20 rule - 50% needs, 30% wants, 20% savings.
+        </span>
+    </div>
+</div>
+
+{% else %}
+
+<!-- Empty State -->
+<div class="empty-state">
+    <div class="empty-icon">₦</div>
+    <h3 class="empty-title">No Insights Available</h3>
+    <p class="empty-text">Start tracking expenses to generate insights!</p>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Monthly data from backend - Jinja2 template syntax (ignore IDE warnings)
+    const monthlyLabels = {{ monthly_data|map(attribute=0)|list|tojson|safe }};
+    const monthlyValues = {{ monthly_data|map(attribute=1)|list|tojson|safe }};
+    
+    // Render monthly chart
+    if (monthlyLabels.length > 0) {
+        renderMonthlyChart(monthlyLabels.reverse(), monthlyValues.reverse());
+    }
+</script>
+{% endblock %}

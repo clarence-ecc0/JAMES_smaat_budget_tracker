@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}smaat tracker{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    {% if show_sidebar is not defined or show_sidebar %}
+    <!-- Sidebar (hidden on login/signup) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">₦</div>
+            <h2>smaat tracker</h2>
+            <p class="premium-badge">PREMIUM</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-item {% if page == 'dashboard' %}active{% endif %}">
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="/transactions" class="nav-item {% if page == 'transactions' %}active{% endif %}">
+                <span class="nav-text">Transactions</span>
+            </a>
+            <a href="/categories" class="nav-item {% if page == 'categories' %}active{% endif %}">
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="/forecasts" class="nav-item {% if page == 'forecasts' %}active{% endif %}">
+                <span class="nav-text">Forecasts</span>
+            </a>
+            <a href="/advisor" class="nav-item {% if page == 'advisor' %}active{% endif %}">
+                <span class="nav-text">AI Advisor</span>
+            </a>
+            <a href="/settings" class="nav-item {% if page == 'settings' %}active{% endif %}">
+                <span class="nav-text">Settings</span>
+            </a>
+        </nav>
+        
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-content" {% if show_sidebar is defined and not show_sidebar %}style="margin-left: 0; width: 100%;"{% endif %}>
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-logo">₦</div>
+                    <div class="header-text">
+                        <h1 class="header-title">smaat tracker</h1>
+                        <p class="header-subtitle">TRACK • MANAGE • PROSPER</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+            
+            <!-- Footer Actions -->
+            <div class="footer-actions">
+                <span class="version-pill">Version 1.0</span>
+                <a href="/logout" class="btn header-btn secondary">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/static/js/charts.js"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

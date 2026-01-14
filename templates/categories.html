@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Categories - smaat tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 2rem;">
+        Categories
+    </h2>
+</div>
+
+<!-- Add Category Form -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Create New Category</h3>
+    
+    <form action="/categories/add" method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">Category Name</label>
+                <input type="text" name="name" class="form-input" placeholder="e.g., Food, Transport, Entertainment" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Monthly Budget (₦)</label>
+                <input type="number" name="monthly_limit" class="form-input" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn">Add Category</button>
+    </form>
+</div>
+
+<!-- Budget Overview -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Budget Overview</h3>
+    
+    <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(124, 58, 237, 0.2));
+                border-radius: 10px; margin-bottom: 2rem; border: 1px solid rgba(147, 51, 234, 0.4);">
+        <h3 style="color: #c084fc; margin: 0; text-shadow: 0 0 20px rgba(192, 132, 252, 0.5);">
+            {{ current_month }}
+        </h3>
+    </div>
+    
+    {% if categories %}
+        {% set total_budget = categories|map(attribute=2)|sum %}
+        {% set total_spent = categories|map(attribute=3)|sum %}
+        {% set total_remaining = total_budget - total_spent %}
+        
+        {% for cat in categories %}
+        {% set percentage = (cat[3] / cat[2] * 100) if cat[2] > 0 else 0 %}
+        {% set remaining = cat[2] - cat[3] %}
+        
+        {% if percentage >= 90 %}
+            {% set status_class = 'danger' %}
+        {% elif percentage >= 70 %}
+            {% set status_class = 'warning' %}
+        {% else %}
+            {% set status_class = 'safe' %}
+        {% endif %}
+        
+        <div class="budget-item">
+            <div class="budget-header">
+                <div class="budget-name">{{ cat[1] }}</div>
+                <div class="budget-amounts">
+                    <span class="budget-spent">₦{{ "%.2f"|format(cat[3]) }}</span>
+                    <span class="budget-limit"> / ₦{{ "%.2f"|format(cat[2]) }}</span>
+                </div>
+            </div>
+            
+            <div class="budget-bar">
+                <div class="budget-fill {{ status_class }}" style="width: {% if percentage > 100 %}100{% else %}{{ percentage }}{% endif %}%"></div>
+            </div>
+            
+            <div class="budget-stats">
+                <span class="budget-percentage">{{ "%.1f"|format(percentage) }}% used</span>
+                <span class="budget-remaining {% if remaining >= 0 %}positive{% else %}negative{% endif %}">
+                    ₦{{ "%.2f"|format(remaining|abs) }} {% if remaining >= 0 %}remaining{% else %}over budget{% endif %}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- Summary -->
+        <div style="margin-top: 2rem;">
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-label">Total Budget</div>
+                    <div class="metric-value">₦{{ "%.2f"|format(total_budget) }}</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-label">Total Spent</div>
+                    <div class="metric-value expense">₦{{ "%.2f"|format(total_spent) }}</div>
+                    <div style="color: #a78bfa; font-size: 0.85rem;">{{ "%.1f"|format((total_spent/total_budget*100) if total_budget > 0 else 0) }}% of budget</div>
+                </div>
+                
+                <div class="metric-box">
+                    <div class="metric-label">Remaining</div>
+                    <div class="metric-value {% if total_remaining >= 0 %}income{% else %}expense{% endif %}">
+                        ₦{{ "%.2f"|format(total_remaining) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">₦</div>
+            <h3 class="empty-title">No Categories Yet</h3>
+            <p class="empty-text">Create your first budget category to get started!</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

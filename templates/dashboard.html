@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - smaat tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 2rem;">
+        Dashboard Overview
+    </h2>
+</div>
+
+<!-- Metrics Overview -->
+<div class="card" style="background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #7c3aed 100%); margin-bottom: 2rem;">
+    <h3 style="color: white; text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); margin-bottom: 1.5rem;">
+        Financial Summary
+    </h3>
+    <div class="metrics-grid">
+        <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+            <div class="metric-label" style="color: white;">Total Income</div>
+            <div class="metric-value income">₦{{ "%.2f"|format(total_income)|replace('.00', '') }}</div>
+        </div>
+        <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+            <div class="metric-label" style="color: white;">Total Expenses</div>
+            <div class="metric-value expense">₦{{ "%.2f"|format(total_expenses)|replace('.00', '') }}</div>
+        </div>
+        <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+            <div class="metric-label" style="color: white;">Net Balance</div>
+            <div class="metric-value {% if balance >= 0 %}income{% else %}expense{% endif %}">
+                ₦{{ "%.2f"|format(balance)|replace('.00', '') }}
+            </div>
+        </div>
+        <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+            <div class="metric-label" style="color: white;">Savings Rate</div>
+            <div class="metric-value">{{ "%.1f"|format(savings_rate) }}%</div>
+        </div>
+    </div>
+</div>
+
+{% if category_data %}
+<!-- Charts Section -->
+<div class="charts-grid">
+    <div class="card">
+        <h3 class="card-title">Expenses by Category</h3>
+        <div class="chart-container">
+            <canvas id="categoryPieChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3 class="card-title">Spending Breakdown</h3>
+        <div class="chart-container">
+            <canvas id="categoryBarChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Spending Trends -->
+<div class="card">
+    <h3 class="card-title">Spending Trends Over Time</h3>
+    <div class="chart-container" style="height: 300px;">
+        <canvas id="spendingTrendsChart"></canvas>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+    <h3 class="card-title">Recent Transactions</h3>
+    {% for trans in recent_transactions[:5] %}
+    <div class="transaction-item {{ trans[0]|lower }}">
+        <div class="transaction-info">
+            <div class="transaction-title">
+                {{ trans[1] }}
+            </div>
+            <div class="transaction-meta">
+                <span class="category-badge">{{ trans[2] }}</span>
+                <span class="transaction-date">{{ trans[3] }}</span>
+            </div>
+        </div>
+        <div class="transaction-amount {{ trans[0]|lower }}">
+            {% if trans[0] == 'Expense' %}-{% else %}+{% endif %}₦{{ "%.2f"|format(trans[4]) }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <div class="empty-icon">₦</div>
+    <h3 class="empty-title">No Data Available</h3>
+    <p class="empty-text">Start tracking your expenses to see insights here!</p>
+    <p style="color: #6b21a8; margin-top: 1rem;">Head to the Transactions page to add your first entry</p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Category data from backend - Jinja2 template syntax (ignore IDE warnings)
+    const categoryLabels = {{ category_data|map(attribute=0)|list|tojson|safe }};
+    const categoryValues = {{ category_data|map(attribute=1)|list|tojson|safe }};
+    
+    // Daily spending data
+    const dailyDates = {{ daily_spending|map(attribute=0)|list|tojson|safe }};
+    const dailyAmounts = {{ daily_spending|map(attribute=1)|list|tojson|safe }};
+    
+    // Render charts
+    if (categoryLabels.length > 0) {
+        renderCategoryPieChart(categoryLabels, categoryValues);
+        renderCategoryBarChart(categoryLabels, categoryValues);
+        renderSpendingTrendsChart(dailyDates.reverse(), dailyAmounts.reverse());
+    }
+</script>
+{% endblock %}

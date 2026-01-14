@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}AI Financial Advisor - smaat tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 0.5rem;">
+        AI Financial Advisor
+    </h2>
+    <p style="color: #a78bfa; font-size: 0.95rem;">Personalized recommendations based on your spending patterns and schedule</p>
+</div>
+
+<!-- Key Metrics -->
+<div class="metrics-grid">
+    <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+        <div class="metric-label" style="color: white;">30-Day Forecast</div>
+        <div class="metric-value" style="color: #10b981;">₦{{ "%.2f"|format(forecast_30.predicted_amount) }}</div>
+    </div>
+    
+    <div class="metric-box" style="background: rgba(255, 255, 255, 0.1);">
+        <div class="metric-label" style="color: white;">Alert Level</div>
+        <div class="metric-value" style="color: #f97316;">
+            {% set high_alerts = recommendations|selectattr('priority', 'equalto', 'high')|list|length %}
+            {% if high_alerts > 0 %}
+                {{ high_alerts }} Alert{% if high_alerts > 1 %}s{% endif %}
+            {% else %}
+                Good
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Personalized Recommendations -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem; font-size: 1.3rem;">Personalized Recommendations</h3>
+    
+    {% if recommendations %}
+        <div style="display: grid; gap: 1.25rem;">
+            {% for rec in recommendations %}
+            <div style="padding: 1.25rem; background: 
+                {% if rec.priority == 'high' %}
+                    linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1))
+                {% elif rec.priority == 'medium' %}
+                    linear-gradient(135deg, rgba(251, 146, 60, 0.2), rgba(249, 115, 22, 0.1))
+                {% else %}
+                    linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(124, 58, 237, 0.1))
+                {% endif %}
+            ; border-left: 4px solid 
+                {% if rec.priority == 'high' %}#ef4444
+                {% elif rec.priority == 'medium' %}#fb923c
+                {% else %}#c084fc
+                {% endif %}
+            ; border-radius: 12px; border: 1px solid 
+                {% if rec.priority == 'high' %}rgba(239, 68, 68, 0.3)
+                {% elif rec.priority == 'medium' %}rgba(251, 146, 60, 0.3)
+                {% else %}rgba(147, 51, 234, 0.3)
+                {% endif %}
+            ;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                    <div>
+                        <h4 style="color: #e0e0e0; margin: 0 0 0.25rem 0; font-size: 1rem;">{{ rec.title }}</h4>
+                        <p style="color: #a78bfa; margin: 0; font-size: 0.8rem;">
+                            Based on: {{ rec.based_on|replace('_', ' ')|title }}
+                        </p>
+                    </div>
+                    <span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+                        {% if rec.priority == 'high' %}
+                            background: rgba(239, 68, 68, 0.3); color: #fca5a5;
+                        {% elif rec.priority == 'medium' %}
+                            background: rgba(251, 146, 60, 0.3); color: #fed7aa;
+                        {% else %}
+                            background: rgba(147, 51, 234, 0.3); color: #c084fc;
+                        {% endif %}
+                    ">
+                        {{ rec.priority|upper }}
+                    </span>
+                </div>
+                
+                <p style="color: #e0e0e0; margin: 0.75rem 0;">{{ rec.description }}</p>
+                
+                {% if rec.get('action') %}
+                <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(0, 0, 0, 0.2); border-radius: 8px; border-left: 2px solid #10b981;">
+                    <p style="color: #10b981; margin: 0; font-size: 0.9rem;"><strong>Action:</strong> {{ rec.action }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="padding: 2rem; text-align: center; background: rgba(0, 0, 0, 0.2); border-radius: 12px;">
+            <p style="color: #10b981; font-size: 1.1rem;">All systems looking good!</p>
+            <p style="color: #a78bfa;">Keep tracking your expenses to get personalized recommendations</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Budget Utilization Overview -->
+{% if budget_utilization %}
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Budget Status by Category</h3>
+    
+    <div style="display: grid; gap: 1rem;">
+        {% for category, util in budget_utilization.items() %}
+        <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: #e0e0e0; font-weight: 600;">{{ category }}</span>
+                <span style="color: #a78bfa;">{{ "%.1f"|format(util.percent) }}% of ₦{{ "%.2f"|format(util.limit) }}</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: rgba(0, 0, 0, 0.3); border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; background: 
+                    {% if util.percent >= 90 %}#ef4444
+                    {% elif util.percent >= 70 %}#fb923c
+                    {% else %}#10b981
+                    {% endif %}
+                ; width: {% if util.percent > 100 %}100{% else %}{{ util.percent }}{% endif %}%; transition: width 0.3s;"></div>
+            </div>
+            <div style="margin-top: 0.25rem; font-size: 0.85rem; color: #6b21a8;">
+                Spent: ₦{{ "%.2f"|format(util.spent) }} | Remaining: ₦{{ "%.2f"|format(util.remaining) }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Spending Insights -->
+<div class="card" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(99, 102, 241, 0.15));">
+    <h3 style="color: #818cf8; margin-bottom: 1.5rem;">Advisor Tips</h3>
+    
+    <ul style="color: #a78bfa; line-height: 2; margin: 0; padding-left: 1.5rem;">
+        <li>Review your forecast regularly - spending patterns can change</li>
+        <li>Use the calendar to track upcoming expenses and adjust your budget accordingly</li>
+        <li>Categories with high utilization need immediate attention</li>
+        <li>Keep your spending velocity in check to avoid overspending</li>
+        <li>Plan ahead for scheduled events to maintain financial stability</li>
+    </ul>
+</div>
+
+{% endblock %}

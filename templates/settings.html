@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - smaat tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 style="color: #c084fc; text-shadow: 0 0 30px rgba(192, 132, 252, 0.6); font-size: 2rem; margin-bottom: 2rem;">
+        Application Settings
+    </h2>
+</div>
+
+<!-- Database Management -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">Database Management</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <form action="/settings/reset" method="POST" onsubmit="return confirm('This will delete ALL data! Are you sure?');">
+            <button type="submit" class="btn btn-danger" style="width: 100%;">
+                Reset All Data
+            </button>
+        </form>
+        
+        <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Export feature coming soon!')">
+            Export Data (CSV)
+        </button>
+    </div>
+    
+    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.3);">
+        <p style="color: #fca5a5; margin: 0;">
+            <strong>Warning:</strong> Resetting data is permanent and cannot be undone. Make sure to export your data first if needed.
+        </p>
+    </div>
+</div>
+
+<!-- About Section -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">About</h3>
+    
+    <div style="background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(124, 58, 237, 0.2));
+                padding: 2rem; border-radius: 15px; border: 1px solid rgba(147, 51, 234, 0.3);">
+        <h3 style="color: #c084fc; text-shadow: 0 0 15px rgba(192, 132, 252, 0.5); margin-bottom: 1rem;">
+            smaat tracker v1.0
+        </h3>
+        
+        <p style="color: #e0e0e0; line-height: 1.8; margin-bottom: 1rem;">
+            A comprehensive personal finance management tool to help you:
+        </p>
+        
+        <ul style="color: #a78bfa; line-height: 2; margin-bottom: 1.5rem;">
+            <li>Track income and expenses with ease</li>
+            <li>Set and monitor budgets effectively</li>
+            <li>Visualize spending patterns beautifully</li>
+            <li>Get smart financial insights powered by data</li>
+        </ul>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem;">
+            <div style="background: rgba(30, 10, 50, 0.6); padding: 1rem; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">₦</div>
+                <div style="color: #c084fc; font-weight: 600;">Fast & Modern</div>
+            </div>
+            
+            <div style="background: rgba(30, 10, 50, 0.6); padding: 1rem; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">₦</div>
+                <div style="color: #c084fc; font-weight: 600;">Secure & Private</div>
+            </div>
+            
+            <div style="background: rgba(30, 10, 50, 0.6); padding: 1rem; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">₦</div>
+                <div style="color: #c084fc; font-weight: 600;">Responsive Design</div>
+            </div>
+        </div>
+        
+        <p style="color: #6b21a8; margin-top: 2rem; font-weight: 600; text-align: center;">
+            Built with FastAPI, HTML/CSS, and Python
+        </p>
+    </div>
+</div>
+
+<!-- Application Info -->
+<div class="card">
+    <h3 style="color: #e0e0e0; margin-bottom: 1.5rem;">System Information</h3>
+    
+    <div style="display: grid; gap: 1rem;">
+        <div style="display: flex; justify-content: space-between; padding: 1rem; 
+                    background: rgba(30, 10, 50, 0.6); border-radius: 10px;">
+            <span style="color: #a78bfa;">Version:</span>
+            <span style="color: #e0e0e0; font-weight: 600;">1.0.0</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 1rem; 
+                    background: rgba(30, 10, 50, 0.6); border-radius: 10px;">
+            <span style="color: #a78bfa;">Framework:</span>
+            <span style="color: #e0e0e0; font-weight: 600;">FastAPI + Jinja2</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 1rem; 
+                    background: rgba(30, 10, 50, 0.6); border-radius: 10px;">
+            <span style="color: #a78bfa;">Database:</span>
+            <span style="color: #e0e0e0; font-weight: 600;">SQLite</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 1rem; 
+                    background: rgba(30, 10, 50, 0.6); border-radius: 10px;">
+            <span style="color: #a78bfa;">Status:</span>
+            <span style="color: #10b981; font-weight: 600;">✅ Running</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
